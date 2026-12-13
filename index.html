@@ -1844,7 +1844,12 @@ var projectData = [
     desc: 'Simulación hidráulica de canales de conducción y sistemas de drenaje pluvial mediante HydroFlow Pro. Análisis de escorrentías superficiales, trayectorias de flujo, velocidades de conducción y zonas de concentración de aguas pluviales. Modelación de cuencas hidrográficas con cálculos de tiempos de concentración y caudales de diseño para dimensionamiento de infraestructura de drenaje.',
     specs: ['HydroFlow Pro', 'Escorrentías', 'Simulación de Flujo', 'Canales de Conducción', 'Drenaje Pluvial'],
     video: 'img/hidroflow/hydroflow-1.mp4',
-    videoStart: 2
+    videoStart: 2,
+    videos: [
+      {src:'img/hidroflow/hydroflow-1.mp4', caption:'Simulación de escorrentías superficiales y trayectorias de flujo en cuenca hidrográfica. Análisis de velocidades de conducción en canal principal.'},
+      {src:'img/hidroflow/hydroflow-2-web.mp4', caption:'Simulación de drenaje pluvial con acumulación de flujo y mapa de convergencia. Identificación de cauces naturales y zonas de concentración de aguas.'},
+      {src:'img/hidroflow/hydroflow-3-web.mp4', caption:'Análisis de profundidad de flujo en canales de conducción. Visualización de niveles de agua y áreas de inundación potencial.'}
+    ]
   },
   {
     title: 'Casa Los Mangos',
@@ -1929,6 +1934,9 @@ var projectData = [
     gallery: [
       {src:'img/banos-ong/banos-ong-1.png', caption:'Modelo tridimensional de la estructura con tubos metálicos de cubierta curvos y distribución de cargas sobre la losa. Visualización de columnas, soleras y vigas de amarre.'},
       {src:'img/banos-ong/banos-ong-2.webp', caption:'Análisis de deformaciones UGZ bajo carga del tinaco de 2500 litros. Se visualizan columnas C-1 de 20×20 cm, soleras inferior y superior, y tubo estructural 4×4 pulgadas chapa 14.'}
+    ],
+    videos: [
+      {src:'img/banos-ong/banos-ong-simulacion-web.mp4', caption:'Simulación de deformaciones en Robot Structural Analysis. Visualización animada de la respuesta estructural del módulo de baños bajo combinaciones de carga incluyendo tinaco de 2500 litros.'}
     ]
   },
   {
@@ -1939,6 +1947,9 @@ var projectData = [
     specs: ['Hidrología', 'Escorrentías', 'HydroFlow Pro', 'Plantas Solares', 'Drenaje Pluvial'],
     gallery: [
       {src:'img/panama-simulacion.webp', caption:'Simulación de inundación 2D en HydroFlow Pro para planta solar Altavento, Panamá. Mapa de profundidad de flujo con escala de colores (0-2.35 m) sobre modelo de elevación digital.'}
+    ],
+    videos: [
+      {src:'img/hidroflow/hydroflow-panama-web.mp4', caption:'Simulación de inundación 2D (Saint-Venant) en HydroFlow Pro para planta solar Altavento, Panamá. Escorrentías superficiales, acumulación de flujo y profundidad de agua en tiempo real.'}
     ],
     plans: [
       {category:'Resumen Hidrológico', src:'img/panama-resumen.webp', caption:'Resumen hidrológico de la cuenca Altavento Solar: área 973.82 ha, caudal pico 15.171 m³/s, 362 cauces. Plano topográfico con curvas de nivel equidistancia 1.0 m.'},
