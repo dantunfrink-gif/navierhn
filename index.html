@@ -2046,14 +2046,15 @@ function openProject(idx) {
   }
 
   var videoSection = document.getElementById('videoSection');
-  if (d.videoGallery && d.videoGallery.length > 0) {
-    window._videoGalleryData = d.videoGallery;
+  var vids = d.videoGallery || d.videos;
+  if (vids && vids.length > 0) {
+    window._videoGalleryData = vids;
     window._videoGalleryIdx = 0;
-    var vHTML = '<video src="' + d.videoGallery[0].src + '" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:contain;display:block" class="active"></video>';
+    var vHTML = '<video src="' + vids[0].src + '" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:contain;display:block" class="active"></video>';
     document.getElementById('videoImgWrap').innerHTML = vHTML;
-    document.getElementById('videoCounter').textContent = '01 / ' + String(d.videoGallery.length).padStart(2,'0');
-    document.getElementById('videoCaption').textContent = d.videoGallery[0].caption;
-    document.getElementById('videoBar').style.width = (100 / d.videoGallery.length) + '%';
+    document.getElementById('videoCounter').textContent = '01 / ' + String(vids.length).padStart(2,'0');
+    document.getElementById('videoCaption').textContent = vids[0].caption;
+    document.getElementById('videoBar').style.width = (100 / vids.length) + '%';
     videoSection.style.display = 'block';
   } else {
     videoSection.style.display = 'none';
