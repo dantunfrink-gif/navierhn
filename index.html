@@ -1831,7 +1831,11 @@ var projectData = [
     desc: 'Diseño integral de lagunas y reservorios de sal en sistema de gradas. Se realizó el modelado 3D completo de movimientos de tierra con cálculo de taludes, análisis de flujo hidráulico para determinar el comportamiento del agua dentro de los reservorios, tiempos de llenado por borda, concentración de salinidad y diseño geométrico de todas las lagunas escalonadas.',
     specs: ['Modelado 3D', 'Movimientos de Tierra', 'Cálculo de Taludes', 'Análisis de Flujo', 'Diseño de Lagunas'],
     video: 'img/simulacion-agua.mp4',
-    videoStart: 3
+    videoStart: 3,
+    plans: [
+      {category:'Perfil Longitudinal', src:'img/salineras/salineras-perfil1.webp', caption:'Perfil longitudinal del terreno con corte y relleno. Elevaciones de diseño, estaciones cada 20 m y análisis de volúmenes de movimiento de tierras.'},
+      {category:'Secciones Transversales', src:'img/salineras/salineras-secciones.webp', caption:'Secciones transversales típicas del canal de conducción. Geometría de taludes, anchos de fondo y niveles de agua de diseño.'}
+    ]
   },
   {
     title: 'Simulación Hidráulica de Canales',
@@ -1910,6 +1914,10 @@ var projectData = [
       {src:'img/martinez/martinez-3.webp', caption:'Vista lateral del montaje de joist metálico sobre muros de bloques de concreto. Puntales de madera como arriostramientos temporales durante la fase de instalación.'},
       {src:'img/martinez/martinez-4.webp', caption:'Vista aérea de joists y clavadores metálicos de acero galvanizado instalados sobre muros de mampostería. Se aprecia la distribución uniforme de los perfiles para soporte de cubierta.'},
       {src:'img/martinez/martinez-5.webp', caption:'Armadura de acero de refuerzo para viga de cimentación con estribos rectangulares. Refuerzo longitudinal y transversal preparado para fundición de concreto.'}
+    ],
+    plans: [
+      {category:'Notas Estructurales', src:'img/martinez/martinez-plano-planta.webp', caption:'Notas y especificaciones estructurales generales adaptadas al CHOC-08 y ACI 318-19. Cargas de diseño, datos sísmicos, resistencia de concreto f\'c = 210 Kg/cm², acero ASTM A615 Grado 60.'},
+      {category:'Planta Estructural', src:'img/martinez/martinez-plano-estructura.webp', caption:'Planta estructural con distribución de columnas, vigas, muros de carga y detalle de cimentaciones. Modulación de ejes y dimensiones principales de la residencia.'}
     ]
   },
   {
@@ -1929,6 +1937,12 @@ var projectData = [
     location: 'Panamá',
     desc: 'Proyecto de análisis hidrológico para plantas de energía solar en Panamá utilizando HydroFlow Pro. Estudio completo de escorrentías superficiales para identificar zonas de concentración de aguas pluviales y diseño de sistemas de drenaje. Análisis de cuencas, tiempos de concentración, caudales de diseño y trayectorias de flujo para proteger la infraestructura fotovoltaica.',
     specs: ['Hidrología', 'Escorrentías', 'HydroFlow Pro', 'Plantas Solares', 'Drenaje Pluvial'],
+    plans: [
+      {category:'Resumen Hidrológico', src:'img/panama-resumen.webp', caption:'Resumen hidrológico de la cuenca Altavento Solar: área 973.82 ha, caudal pico 15.171 m³/s, 362 cauces. Plano topográfico con curvas de nivel equidistancia 1.0 m.'},
+      {category:'Relieve y Tormenta', src:'img/panama-relieve.webp', caption:'Relieve sombreado del modelo de terreno y tormenta de diseño por bloques alternos. Duración 120 min, lámina 111.3 mm, intensidad pico 281 mm/h.'},
+      {category:'Mapa de Elevación', src:'img/panama-elevacion.webp', caption:'Mapa de elevaciones del terreno. Modelo digital con gradiente de color: cálido = mayor cota, frío = menor. Rango 14-27 m.'},
+      {category:'Flujo e Inundación', src:'img/panama-flujo.webp', caption:'Mapa de acumulación de flujo y simulación de inundación 2D (Saint-Venant). Profundidad máx. 1.39 m, velocidad máx. 1.18 m/s, área inundada 164.75 ha.'}
+    ]
   }
 ];
 
@@ -2151,6 +2165,14 @@ function closeProject() {
 (function(){
   var videos = document.querySelectorAll("video[data-autoplay-scroll]");
   if (!videos.length) return;
+  var unlocked = false;
+  function unlockAll(){
+    if (unlocked) return;
+    unlocked = true;
+    videos.forEach(function(v){ v.play().then(function(){ v.pause(); }).catch(function(){}); });
+  }
+  document.addEventListener("touchstart", unlockAll, {once:true,passive:true});
+  document.addEventListener("scroll", unlockAll, {once:true,passive:true});
   videos.forEach(function(v){
     var startTime = 3;
     var parent = v.closest(".project-card");
@@ -2159,14 +2181,16 @@ function closeProject() {
       if (projectData[idx] && projectData[idx].videoStart) startTime = projectData[idx].videoStart;
     }
     v.currentTime = startTime;
+    v.setAttribute("preload","auto");
     var obs = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (e.isIntersecting) { v.currentTime = startTime; v.play().catch(function(){}); }
         else { v.pause(); }
       });
-    }, {threshold:0.3});
+    }, {threshold:0.2});
     obs.observe(v);
     v.addEventListener("mouseenter", function(){ v.play().catch(function(){}); });
+    v.addEventListener("touchstart", function(){ v.currentTime = startTime; v.play().catch(function(){}); }, {passive:true});
   });
 })();
 function openHFManual() {
