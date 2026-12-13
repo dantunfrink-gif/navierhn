@@ -25,8 +25,8 @@ a{color:var(--gold);text-decoration:none}
 ::selection{background:var(--gold);color:var(--void)}
 
 /* ── MESH BG ─────────────────────────────── */
-#meshBg{position:fixed;inset:0;z-index:0;pointer-events:none}
-#spiralOverlay{position:fixed;inset:0;z-index:50;pointer-events:none}
+#meshBg{position:fixed;inset:0;z-index:0;pointer-events:none;will-change:transform}
+#spiralOverlay{position:fixed;inset:0;z-index:50;pointer-events:none;will-change:transform}
 
 /* ── NAV ─────────────────────────────────── */
 .nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 clamp(16px,3vw,40px);height:64px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,box-shadow .4s}
@@ -1523,6 +1523,23 @@ function initMesh(){
   }
 }
 initMesh();
+var glowSize=128, gc=glowSize/2;
+var glowOff=document.createElement('canvas');
+glowOff.width=glowSize; glowOff.height=glowSize;
+var glowCtx=glowOff.getContext('2d');
+var gr=glowCtx.createRadialGradient(gc,gc,0,gc,gc,gc);
+gr.addColorStop(0,'rgba(255,230,150,1)');gr.addColorStop(0.04,'rgba(255,210,100,0.85)');
+gr.addColorStop(0.12,'rgba(220,170,50,0.4)');gr.addColorStop(0.3,'rgba(180,130,25,0.1)');
+gr.addColorStop(0.55,'rgba(140,95,10,0.025)');gr.addColorStop(1,'rgba(100,65,5,0)');
+glowCtx.fillStyle=gr;glowCtx.beginPath();glowCtx.arc(gc,gc,gc,0,Math.PI*2);glowCtx.fill();
+var glowOff2=document.createElement('canvas');
+glowOff2.width=glowSize; glowOff2.height=glowSize;
+var glowCtx2=glowOff2.getContext('2d');
+var gr2=glowCtx2.createRadialGradient(gc,gc,0,gc,gc,gc);
+gr2.addColorStop(0,'rgba(255,245,200,1)');gr2.addColorStop(0.03,'rgba(255,225,130,0.9)');
+gr2.addColorStop(0.1,'rgba(240,195,70,0.5)');gr2.addColorStop(0.25,'rgba(200,155,35,0.15)');
+gr2.addColorStop(0.5,'rgba(160,115,15,0.035)');gr2.addColorStop(1,'rgba(120,80,5,0)');
+glowCtx2.fillStyle=gr2;glowCtx2.beginPath();glowCtx2.arc(gc,gc,gc,0,Math.PI*2);glowCtx2.fill();
 let lastMeshW=window.innerWidth;
 window.addEventListener('resize',function(){
   if(Math.abs(window.innerWidth-lastMeshW)>2){
@@ -1563,39 +1580,11 @@ function drawMesh(t){
     mCtx.stroke(path);
   }
   mCtx.lineCap='butt';
-  var glowOff=document.createElement('canvas');
-  var glowCtx=glowOff.getContext('2d');
-  var glowSize=128;
-  glowOff.width=glowSize; glowOff.height=glowSize;
-  var glowOff2=document.createElement('canvas');
-  var glowCtx2=glowOff2.getContext('2d');
-  glowOff2.width=glowSize; glowOff2.height=glowSize;
   for(var b2=0;b2<bands;b2++){
     var lo2=b2/bands, hi2=(b2+1)/bands, mid2=(lo2+hi2)/2;
     var baseDotR=isMobile?(0.5+mid2*1.0):(0.7+mid2*1.5);
     var baseGlowR=isMobile?(4+mid2*12):(7+mid2*20);
     var baseBri=isMobile?(0.3+mid2*0.5):(0.3+mid2*0.6);
-    var gc=glowSize/2;
-    glowCtx.clearRect(0,0,glowSize,glowSize);
-    var gr=glowCtx.createRadialGradient(gc,gc,0,gc,gc,gc);
-    gr.addColorStop(0,'rgba(255,230,150,1)');
-    gr.addColorStop(0.04,'rgba(255,210,100,0.85)');
-    gr.addColorStop(0.12,'rgba(220,170,50,0.4)');
-    gr.addColorStop(0.3,'rgba(180,130,25,0.1)');
-    gr.addColorStop(0.55,'rgba(140,95,10,0.025)');
-    gr.addColorStop(1,'rgba(100,65,5,0)');
-    glowCtx.fillStyle=gr;
-    glowCtx.beginPath(); glowCtx.arc(gc,gc,gc,0,Math.PI*2); glowCtx.fill();
-    glowCtx2.clearRect(0,0,glowSize,glowSize);
-    var gr2=glowCtx2.createRadialGradient(gc,gc,0,gc,gc,gc);
-    gr2.addColorStop(0,'rgba(255,245,200,1)');
-    gr2.addColorStop(0.03,'rgba(255,225,130,0.9)');
-    gr2.addColorStop(0.1,'rgba(240,195,70,0.5)');
-    gr2.addColorStop(0.25,'rgba(200,155,35,0.15)');
-    gr2.addColorStop(0.5,'rgba(160,115,15,0.035)');
-    gr2.addColorStop(1,'rgba(120,80,5,0)');
-    glowCtx2.fillStyle=gr2;
-    glowCtx2.beginPath(); glowCtx2.arc(gc,gc,gc,0,Math.PI*2); glowCtx2.fill();
     for(var ni=0;ni<mPts.length;ni++){
       var np=mProj[ni];
       if(np.dp<lo2||np.dp>=hi2) continue;
@@ -1660,12 +1649,16 @@ function drawMesh(t){
 
   // ── FIBONACCI SPIRALS (scratched into concrete, overlay) ──
   sCtx.clearRect(0,0,meshW,meshH);
-  const sects=document.querySelectorAll('.section');
-  const secBounds=[];
-  for(const sec of sects){
-    const r=sec.getBoundingClientRect();
-    if(r.bottom>0&&r.top<meshH) secBounds.push({top:Math.max(0,r.top),bot:Math.min(meshH,r.bottom)});
+  if(!window._secBoundsCache||t-window._secBoundsT>0.5){
+    window._secBoundsT=t;
+    var sects=document.querySelectorAll('.section');
+    window._secBoundsCache=[];
+    for(var si=0;si<sects.length;si++){
+      var r=sects[si].getBoundingClientRect();
+      if(r.bottom>0&&r.top<meshH) window._secBoundsCache.push({top:Math.max(0,r.top),bot:Math.min(meshH,r.bottom)});
+    }
   }
+  const secBounds=window._secBoundsCache;
   const contentW=Math.min(1100,meshW-32);
   const contentL=(meshW-contentW)/2;
   const contentR=contentL+contentW;
@@ -1774,13 +1767,16 @@ window.addEventListener('scroll',onScroll,{passive:true});
 onScroll();
 
 // ── MAIN LOOP ──
-let startT=0;
+let startT=0, lastFrame=0;
+var frameInterval=isMobile?33:16;
 function loop(ts){
+  requestAnimationFrame(loop);
+  if(ts-lastFrame<frameInterval) return;
+  lastFrame=ts;
   const t=(ts-startT)/1000;
   drawMesh(t);
-  requestAnimationFrame(loop);
 }
-requestAnimationFrame(ts=>{startT=ts;loop(ts)});
+requestAnimationFrame(ts=>{startT=ts;lastFrame=ts;loop(ts)});
 
 // ── REVEALS ──
 const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:0.1,rootMargin:'0px 0px -30px 0px'});
